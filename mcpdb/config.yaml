@@ -1,0 +1,110 @@
+# MCPDB Configuration
+service:
+  name: "mcpdb"
+  version: "1.0.0"
+
+project_id: "gen-lang-client-0296041652"
+
+# Gemini AI Configuration
+gemini:
+  api_key: "" # Leave empty to use Secret Manager or environment variable
+  model: "gemini-2.5-flash"
+  timeout: "30s"
+
+# Database Configuration
+databases:
+  default_path: "test/data"
+  connection_pool:
+    max_open_conns: 10
+    max_idle_conns: 5
+    conn_max_lifetime: "1h"
+  # Database configurations - uncomment and configure as needed
+  databases:
+    # SQLite database (default behavior)
+    chinook:
+      type: "sqlite"
+      path: "test/data/chinook.db"
+    
+    # Cloud MySQL examples (PlanetScale, AWS RDS, Google Cloud SQL)
+    # planetscale_db:
+    #   type: "mysql"
+    #   connection_url: "mysql://username:password@aws.connect.psdb.cloud/database?sslaccept=strict"
+    #   use_ssl: true
+    
+    # aws_rds_mysql:
+    #   type: "mysql"
+    #   host: "your-rds-endpoint.region.rds.amazonaws.com"
+    #   port: 3306
+    #   username: "your_username"
+    #   password: "your_password"
+    #   database: "your_database"
+    #   use_ssl: true
+    #   ssl_ca: "/path/to/rds-ca-2019-root.pem"
+    
+    # Cloud PostgreSQL examples (Supabase, AWS RDS, Google Cloud SQL)
+    # supabase_db:
+    #   type: "postgres"
+    #   connection_url: "postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-REF].supabase.co:5432/postgres"
+    #   sslmode: "require"
+    
+    # aws_rds_postgres:
+    #   type: "postgres"
+    #   host: "your-rds-endpoint.region.rds.amazonaws.com"
+    #   port: 5432
+    #   username: "your_username"
+    #   password: "your_password"
+    #   database: "your_database"
+    #   sslmode: "verify-full"
+    #   ssl_ca: "/path/to/rds-ca-2019-root.pem"
+    
+    # Google Cloud SQL (PostgreSQL)
+    # gcp_postgres:
+    #   type: "postgres"
+    #   host: "your-instance-ip"
+    #   port: 5432
+    #   username: "postgres"
+    #   password: "your_password"
+    #   database: "your_database"
+    #   sslmode: "verify-ca"
+    #   ssl_ca: "/path/to/server-ca.pem"
+    #   ssl_cert: "/path/to/client-cert.pem"
+    #   ssl_key: "/path/to/client-key.pem"
+    
+    # Local database examples (for reference)
+    # mysql_db:
+    #   type: "mysql"
+    #   host: "localhost"
+    #   port: 3306
+    #   username: "your_username"
+    #   password: "your_password"
+    #   database: "your_database"
+    
+    # postgres_db:
+    #   type: "postgres"
+    #   host: "localhost"
+    #   port: 5432
+    #   username: "your_username"
+    #   password: "your_password"
+    #   database: "your_database"
+    #   sslmode: "disable"
+
+# Server Configuration
+server:
+  port: 8080
+  host: "0.0.0.0"
+  timeout:
+    read: "30s"
+    write: "30s"
+    idle: "60s"
+
+# Logging Configuration
+logging:
+  level: "info"
+  format: "json"
+  output: "stdout"
+
+# Metrics Configuration
+metrics:
+  enabled: true
+  port: 9090
+  path: "/metrics"
