@@ -1,8 +1,13 @@
 package mcp
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"io"
+	"time"
+
+	"github.com/mcpdb/mcpdb/security"
 )
 
 // MCPTool represents a tool that can be called by the client
@@ -37,7 +42,7 @@ type MCPError struct {
 
 // InitializeRequest represents the initialization request
 type InitializeRequest struct {
-	ProtocolVersion string            `json:"protocolVersion"`
+	ProtocolVersion string             `json:"protocolVersion"`
 	Capabilities    ClientCapabilities `json:"capabilities"`
 	ClientInfo      ClientInfo         `json:"clientInfo"`
 }
@@ -108,6 +113,16 @@ type CallToolRequest struct {
 	Arguments map[string]interface{} `json:"arguments,omitempty"`
 }
 
+// AuthenticatedCallToolRequest represents an authenticated call tool request
+type AuthenticatedCallToolRequest struct {
+	CallToolRequest
+	Token     string `json:"token,omitempty"`
+	UserID    string `json:"user_id,omitempty"`
+	SessionID string `json:"session_id,omitempty"`
+	ClientIP  string `json:"client_ip,omitempty"`
+	UserAgent string `json:"user_agent,omitempty"`
+}
+
 // CallToolResult represents a call tool result
 type CallToolResult struct {
 	Content []ToolContent `json:"content"`
@@ -120,6 +135,25 @@ type ToolContent struct {
 	Text     string      `json:"text,omitempty"`
 	Data     interface{} `json:"data,omitempty"`
 	MimeType string      `json:"mimeType,omitempty"`
+}
+
+// VisualizationSpec represents a visualization specification
+type VisualizationSpec struct {
+	Type        string                 `json:"type"` // "bar", "line", "pie", "scatter", "table"
+	Title       string                 `json:"title"`
+	Data        map[string]interface{} `json:"data"`
+	Options     map[string]interface{} `json:"options,omitempty"`
+	Description string                 `json:"description,omitempty"`
+}
+
+// VisualizationResult represents the result of a visualization generation
+type VisualizationResult struct {
+	Query                 string              `json:"query"`
+	SQL                   string              `json:"sql"`
+	Summary               string              `json:"summary"`
+	Visualizations        []VisualizationSpec `json:"visualizations"`
+	RawResult             QueryResult         `json:"raw_result"`
+	RecommendedChartTypes []string            `json:"recommended_chart_types,omitempty"`
 }
 
 // ListToolsResult represents the result of listing tools
@@ -150,6 +184,410 @@ type MCPServer interface {
 	Initialize(req InitializeRequest) (*InitializeResult, error)
 	ListTools() (*ListToolsResult, error)
 	CallTool(req CallToolRequest) (*CallToolResult, error)
+}
+
+// SecureMCPServer wraps an MCPServer with security features
+type SecureMCPServer struct {
+	server                  MCPServer
+	promptInjectionDetector *security.PromptInjectionDetector
+	tokenManager            *security.TokenManager
+	securityService         *security.SecurityService
+	enableSecurity          bool
+	blockOnInjection        bool
+	requireToken            bool
+}
+
+// NewSecureMCPServer creates a new secure MCP server
+func NewSecureMCPServer(server MCPServer, securityService *security.SecurityService) *SecureMCPServer {
+	return &SecureMCPServer{
+		server:                  server,
+		promptInjectionDetector: security.NewPromptInjectionDetector(),
+		securityService:         securityService,
+		enableSecurity:          true,
+		blockOnInjection:        true,
+		requireToken:            false,
+	}
+}
+
+// NewSecureMCPServerWithTokenManager creates a new secure MCP server with token management
+func NewSecureMCPServerWithTokenManager(server MCPServer, securityService *security.SecurityService, tokenManager *security.TokenManager, requireToken bool) *SecureMCPServer {
+	return &SecureMCPServer{
+		server:                  server,
+		promptInjectionDetector: security.NewPromptInjectionDetector(),
+		tokenManager:            tokenManager,
+		securityService:         securityService,
+		enableSecurity:          true,
+		blockOnInjection:        true,
+		requireToken:            requireToken,
+	}
+}
+
+// Initialize initializes the MCP server with security checks
+func (sms *SecureMCPServer) Initialize(req InitializeRequest) (*InitializeResult, error) {
+	if !sms.enableSecurity {
+		return sms.server.Initialize(req)
+	}
+
+	// Log initialization attempt
+	if sms.securityService != nil {
+		sms.securityService.LogSecurityEvent(context.Background(), &security.SecurityEvent{
+			Type:        security.EventTypeAccessGranted,
+			Description: "MCP server initialization requested",
+			Severity:    security.SeverityLow,
+			Details: map[string]interface{}{
+				"client_info":  req.ClientInfo,
+				"capabilities": req.Capabilities,
+			},
+		})
+	}
+
+	return sms.server.Initialize(req)
+}
+
+// ListTools lists available tools with security logging
+func (sms *SecureMCPServer) ListTools() (*ListToolsResult, error) {
+	result, err := sms.server.ListTools()
+	if err != nil {
+		return nil, err
+	}
+
+	// Log tools listing
+	if sms.securityService != nil {
+		sms.securityService.LogSecurityEvent(context.Background(), &security.SecurityEvent{
+			Type:        security.EventTypeDataRead,
+			Description: "MCP tools listed",
+			Severity:    security.SeverityLow,
+			Resource:    "mcp:tools",
+			Details: map[string]interface{}{
+				"tool_count": len(result.Tools),
+			},
+		})
+	}
+
+	return result, nil
+}
+
+// CallTool calls a tool with prompt injection detection and security checks
+func (sms *SecureMCPServer) CallTool(req CallToolRequest) (*CallToolResult, error) {
+	if !sms.enableSecurity {
+		return sms.server.CallTool(req)
+	}
+
+	// Analyze arguments for prompt injection
+	injectionResults := sms.analyzeArgumentsForInjection(req.Arguments)
+
+	// Handle injection detection
+	if sms.shouldBlockRequest(injectionResults) {
+		return sms.handleInjectionDetected(req, injectionResults)
+	}
+
+	// Log the tool call attempt
+	if sms.securityService != nil {
+		sms.securityService.LogSecurityEvent(context.Background(), &security.SecurityEvent{
+			Type:        security.EventTypeDataQuery,
+			Description: fmt.Sprintf("MCP tool called: %s", req.Name),
+			Severity:    security.SeverityLow,
+			Resource:    fmt.Sprintf("mcp:tool:%s", req.Name),
+			Details: map[string]interface{}{
+				"tool_name":          req.Name,
+				"injection_analysis": injectionResults,
+			},
+		})
+	}
+
+	// Proceed with the tool call
+	result, err := sms.server.CallTool(req)
+
+	// Log the result
+	if sms.securityService != nil {
+		eventType := security.EventTypeDataQuery
+		severity := security.SeverityLow
+		description := fmt.Sprintf("MCP tool %s completed", req.Name)
+
+		if err != nil {
+			eventType = security.EventTypeSecurityAlert
+			severity = security.SeverityMedium
+			description = fmt.Sprintf("MCP tool %s failed: %v", req.Name, err)
+		}
+
+		sms.securityService.LogSecurityEvent(context.Background(), &security.SecurityEvent{
+			Type:        eventType,
+			Description: description,
+			Severity:    severity,
+			Resource:    fmt.Sprintf("mcp:tool:%s", req.Name),
+			Result:      security.ResultSuccess,
+			Details: map[string]interface{}{
+				"tool_name": req.Name,
+				"error":     err,
+			},
+		})
+	}
+
+	return result, err
+}
+
+// CallAuthenticatedTool calls a tool with token-based authentication
+func (sms *SecureMCPServer) CallAuthenticatedTool(ctx context.Context, req AuthenticatedCallToolRequest) (*CallToolResult, error) {
+	if !sms.enableSecurity {
+		return sms.server.CallTool(req.CallToolRequest)
+	}
+
+	// Check if token is required
+	if sms.requireToken && sms.tokenManager != nil && req.Token == "" {
+		return sms.handleAuthenticationError("Authentication token required")
+	}
+
+	// Validate token if provided
+	var tokenValidation *security.TokenValidationResponse
+	if req.Token != "" && sms.tokenManager != nil {
+		tokenReq := &security.TokenValidationRequest{
+			Token:     req.Token,
+			IPAddress: req.ClientIP,
+			UserAgent: req.UserAgent,
+			Resource:  fmt.Sprintf("mcp:tool:%s", req.Name),
+			Action:    "call",
+		}
+
+		var err error
+		tokenValidation, err = sms.tokenManager.ValidateToken(ctx, tokenReq)
+		if err != nil {
+			return sms.handleAuthenticationError(fmt.Sprintf("Token validation error: %v", err))
+		}
+
+		if !tokenValidation.Valid {
+			return sms.handleAuthenticationError(fmt.Sprintf("Token validation failed: %s", tokenValidation.Error))
+		}
+
+		// Override user/session info from token if not provided
+		if req.UserID == "" && tokenValidation.UserID != "" {
+			req.UserID = tokenValidation.UserID
+		}
+		if req.SessionID == "" && tokenValidation.SessionID != "" {
+			req.SessionID = tokenValidation.SessionID
+		}
+
+		// Check token risk score
+		if tokenValidation.RiskScore > 0.7 {
+			if sms.securityService != nil {
+				sms.securityService.LogSecurityEvent(ctx, &security.SecurityEvent{
+					Type:        security.EventTypeSecurityAlert,
+					UserID:      req.UserID,
+					SessionID:   req.SessionID,
+					Resource:    fmt.Sprintf("mcp:tool:%s", req.Name),
+					Description: "High-risk token used for MCP tool call",
+					Severity:    security.SeverityHigh,
+					Details: map[string]interface{}{
+						"tool_name":        req.Name,
+						"risk_score":       tokenValidation.RiskScore,
+						"theft_indicators": tokenValidation.TheftIndicators,
+					},
+				})
+			}
+		}
+	}
+
+	// Analyze arguments for prompt injection
+	injectionResults := sms.analyzeArgumentsForInjection(req.Arguments)
+
+	// Handle injection detection
+	if sms.shouldBlockRequest(injectionResults) {
+		return sms.handleInjectionDetected(req.CallToolRequest, injectionResults)
+	}
+
+	// Log the authenticated tool call attempt
+	if sms.securityService != nil {
+		sms.securityService.LogSecurityEvent(ctx, &security.SecurityEvent{
+			Type:        security.EventTypeDataQuery,
+			UserID:      req.UserID,
+			SessionID:   req.SessionID,
+			Description: fmt.Sprintf("Authenticated MCP tool called: %s", req.Name),
+			Severity:    security.SeverityLow,
+			Resource:    fmt.Sprintf("mcp:tool:%s", req.Name),
+			Details: map[string]interface{}{
+				"tool_name":          req.Name,
+				"injection_analysis": injectionResults,
+				"token_valid":        tokenValidation != nil && tokenValidation.Valid,
+				"risk_score":         tokenValidation.RiskScore,
+			},
+		})
+	}
+
+	// Proceed with the tool call
+	result, err := sms.server.CallTool(req.CallToolRequest)
+
+	// Log the result
+	if sms.securityService != nil {
+		eventType := security.EventTypeDataQuery
+		severity := security.SeverityLow
+		description := fmt.Sprintf("Authenticated MCP tool %s completed", req.Name)
+
+		if err != nil {
+			eventType = security.EventTypeSecurityAlert
+			severity = security.SeverityMedium
+			description = fmt.Sprintf("Authenticated MCP tool %s failed: %v", req.Name, err)
+		}
+
+		sms.securityService.LogSecurityEvent(ctx, &security.SecurityEvent{
+			Type:        eventType,
+			UserID:      req.UserID,
+			SessionID:   req.SessionID,
+			Description: description,
+			Severity:    severity,
+			Resource:    fmt.Sprintf("mcp:tool:%s", req.Name),
+			Result:      security.ResultSuccess,
+			Details: map[string]interface{}{
+				"tool_name":   req.Name,
+				"error":       err,
+				"token_valid": tokenValidation != nil && tokenValidation.Valid,
+			},
+		})
+	}
+
+	return result, err
+}
+
+// handleAuthenticationError handles authentication errors
+func (sms *SecureMCPServer) handleAuthenticationError(message string) (*CallToolResult, error) {
+	return &CallToolResult{
+		Content: []ToolContent{
+			{
+				Type: "text",
+				Text: fmt.Sprintf("Authentication error: %s", message),
+			},
+		},
+		IsError: true,
+	}, fmt.Errorf("authentication failed: %s", message)
+}
+
+// analyzeArgumentsForInjection analyzes tool arguments for prompt injection
+func (sms *SecureMCPServer) analyzeArgumentsForInjection(args map[string]interface{}) []*security.PromptInjectionResult {
+	results := []*security.PromptInjectionResult{}
+
+	for key, value := range args {
+		if str, ok := value.(string); ok && str != "" {
+			result := sms.promptInjectionDetector.AnalyzePrompt(context.Background(), &security.PromptAnalysisRequest{
+				Prompt:  str,
+				Context: fmt.Sprintf("MCP tool argument: %s", key),
+				Metadata: map[string]string{
+					"argument_key": key,
+				},
+			})
+			results = append(results, result)
+		}
+	}
+
+	return results
+}
+
+// shouldBlockRequest determines if a request should be blocked based on injection analysis
+func (sms *SecureMCPServer) shouldBlockRequest(results []*security.PromptInjectionResult) bool {
+	if !sms.blockOnInjection {
+		return false
+	}
+
+	for _, result := range results {
+		if result.IsInjection && result.Severity >= security.PromptSeverityHigh {
+			return true
+		}
+	}
+
+	return false
+}
+
+// handleInjectionDetected handles a detected prompt injection
+func (sms *SecureMCPServer) handleInjectionDetected(req CallToolRequest, results []*security.PromptInjectionResult) (*CallToolResult, error) {
+	// Create security alert
+	if sms.securityService != nil {
+		for _, result := range results {
+			if result.IsInjection {
+				alert := &security.SecurityAlert{
+					Title:     "Prompt Injection Detected",
+					Message:   fmt.Sprintf("Potential prompt injection detected in MCP tool call: %s", req.Name),
+					Severity:  security.SeverityHigh,
+					CreatedAt: time.Now(),
+					Tags:      []string{"mcp", "prompt_injection", "security_threat"},
+					Metadata: map[string]interface{}{
+						"tool_name":         req.Name,
+						"arguments":         req.Arguments,
+						"injection_results": results,
+					},
+				}
+
+				sms.securityService.CreateAlert(context.Background(), alert)
+			}
+		}
+	}
+
+	// Return error response
+	errorMsg := "Request blocked due to security policy violation"
+	return &CallToolResult{
+		Content: []ToolContent{
+			{
+				Type: "text",
+				Text: errorMsg,
+			},
+		},
+		IsError: true,
+	}, fmt.Errorf(errorMsg)
+}
+
+// SetSecurityEnabled enables or disables security features
+func (sms *SecureMCPServer) SetSecurityEnabled(enabled bool) {
+	sms.enableSecurity = enabled
+}
+
+// SetBlockOnInjection sets whether to block requests with detected injection
+func (sms *SecureMCPServer) SetBlockOnInjection(block bool) {
+	sms.blockOnInjection = block
+}
+
+// SetRequireToken sets whether authentication tokens are required
+func (sms *SecureMCPServer) SetRequireToken(require bool) {
+	sms.requireToken = require
+}
+
+// IssueToken issues a new token for MCP authentication
+func (sms *SecureMCPServer) IssueToken(ctx context.Context, userID, sessionID string, scopes []string, clientIP, userAgent string) (*security.TokenResponse, error) {
+	if sms.tokenManager == nil {
+		return nil, fmt.Errorf("token manager not configured")
+	}
+
+	tokenReq := &security.TokenRequest{
+		UserID:    userID,
+		SessionID: sessionID,
+		TokenType: security.TokenTypeAccess,
+		Scopes:    scopes,
+		IPAddress: clientIP,
+		UserAgent: userAgent,
+	}
+
+	return sms.tokenManager.IssueToken(ctx, tokenReq)
+}
+
+// ValidateToken validates an MCP token
+func (sms *SecureMCPServer) ValidateToken(ctx context.Context, token, clientIP, userAgent, resource, action string) (*security.TokenValidationResponse, error) {
+	if sms.tokenManager == nil {
+		return nil, fmt.Errorf("token manager not configured")
+	}
+
+	tokenReq := &security.TokenValidationRequest{
+		Token:     token,
+		IPAddress: clientIP,
+		UserAgent: userAgent,
+		Resource:  resource,
+		Action:    action,
+	}
+
+	return sms.tokenManager.ValidateToken(ctx, tokenReq)
+}
+
+// RevokeToken revokes an MCP token
+func (sms *SecureMCPServer) RevokeToken(ctx context.Context, tokenID, userID string) error {
+	if sms.tokenManager == nil {
+		return fmt.Errorf("token manager not configured")
+	}
+
+	return sms.tokenManager.RevokeToken(ctx, tokenID, userID)
 }
 
 // MCPTransport handles MCP message transport

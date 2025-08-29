@@ -1,0 +1,41 @@
+{
+  "query_id": "album_count",
+  "name": "Album Count",
+  "sql": "SELECT COUNT(*) AS album_count FROM Album",
+  "columns": [
+    "album_count"
+  ],
+  "rows": [
+    [
+      "MzQ3"
+    ]
+  ],
+  "row_count": 1,
+  "runs": [
+    {
+      "connect_us": 11951,
+      "query_us": 6801,
+      "rows": 1
+    },
+    {
+      "connect_us": 890,
+      "query_us": 278,
+      "rows": 1
+    },
+    {
+      "connect_us": 630,
+      "query_us": 189,
+      "rows": 1
+    },
+    {
+      "connect_us": 544,
+      "query_us": 167,
+      "rows": 1
+    },
+    {
+      "connect_us": 537,
+      "query_us": 169,
+      "rows": 1
+    }
+  ]
+}

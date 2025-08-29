@@ -1,0 +1,11 @@
+{
+  "database": "chinook",
+  "runs": 3,
+  "captured_at": "2025-08-27T02:04:37-05:00",
+  "connect_p50_ms": 0,
+  "connect_p95_ms": 1,
+  "query_p50_ms": 0,
+  "query_p95_ms": 1,
+  "total_queries": 4,
+  "failed_queries": 0
+}

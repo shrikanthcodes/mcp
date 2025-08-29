@@ -1,0 +1,276 @@
+# MCPDB Configuration Examples
+# ============================
+# 
+# This file contains various configuration examples for different database providers.
+# Copy and modify these examples for your specific use case.
+
+# Basic Service Configuration
+service:
+  name: "mcpdb"
+  version: "1.0.0"
+  env: "dev"  # dev, staging, prod
+
+# Gemini AI Configuration (optional for natural language queries)
+gemini:
+  api_key: ""  # Leave empty to use environment variable or Google Secret Manager
+  model: "gemini-2.5-flash"
+  timeout: "30s"
+
+# Server Configuration
+server:
+  port: 8080
+  read_timeout: "30s"
+  write_timeout: "30s"
+  idle_timeout: "60s"
+
+# Logging Configuration
+logging:
+  level: "info"  # debug, info, warn, error
+  format: "text"  # text, json
+
+# Metrics Configuration
+metrics:
+  enabled: true
+  port: 9090
+  path: "/metrics"
+
+# Database Configuration
+databases:
+  default_path: "./data"
+  connection_pool:
+    max_open_conns: 25
+    max_idle_conns: 10
+    conn_max_lifetime: "5m"
+  
+  # List of database providers
+  providers:
+    
+    # ==========================================
+    # LOCAL DATABASES
+    # ==========================================
+    
+    # Local SQLite Database (simplest setup)
+    - name: "local-sqlite"
+      provider: "local"
+      database_type: "sqlite"
+      path: "./data/chinook.db"
+      max_open_conns: 25
+      max_idle_conns: 10
+      conn_max_lifetime: "5m"
+    
+    # Local MySQL Database
+    - name: "local-mysql"
+      provider: "local"
+      database_type: "mysql"
+      host: "localhost"
+      port: 3306
+      username: "root"
+      password: "password"
+      database: "myapp"
+      ssl: false
+      max_open_conns: 25
+      max_idle_conns: 10
+    
+    # Local PostgreSQL Database
+    - name: "local-postgres"
+      provider: "local"
+      database_type: "postgres"
+      host: "localhost"
+      port: 5432
+      username: "postgres"
+      password: "password"
+      database: "myapp"
+      ssl: false
+      ssl_mode: "disable"
+      max_open_conns: 25
+      max_idle_conns: 10
+
+    # ==========================================
+    # CLOUD DATABASES
+    # ==========================================
+    
+    # Supabase PostgreSQL Database
+    - name: "supabase"
+      provider: "supabase"
+      database_type: "postgres"
+      connection_url: "postgresql://postgres:${SUPABASE_PASSWORD}@db.${SUPABASE_PROJECT_REF}.supabase.co:5432/postgres"
+      ssl: true
+      ssl_mode: "require"
+      max_open_conns: 20  # Supabase has connection limits
+      max_idle_conns: 5
+      metadata:
+        project_ref: "${SUPABASE_PROJECT_REF}"
+        api_url: "https://${SUPABASE_PROJECT_REF}.supabase.co"
+    
+    # Alternative Supabase configuration using individual parameters
+    - name: "supabase-alt"
+      provider: "supabase"
+      database_type: "postgres"
+      host: "db.yourprojectref.supabase.co"
+      port: 5432
+      username: "postgres"
+      password: "${SUPABASE_PASSWORD}"
+      database: "postgres"
+      ssl: true
+      ssl_mode: "require"
+      max_open_conns: 20
+      max_idle_conns: 5
+    
+    # PlanetScale MySQL Database
+    - name: "planetscale"
+      provider: "planetscale"
+      database_type: "mysql"
+      connection_url: "mysql://${PLANETSCALE_USERNAME}:${PLANETSCALE_PASSWORD}@aws.connect.psdb.cloud/${PLANETSCALE_DATABASE}?sslaccept=strict"
+      ssl: true
+      organization: "${PLANETSCALE_ORG}"
+      max_open_conns: 20  # PlanetScale has connection limits
+      max_idle_conns: 5
+      metadata:
+        branch: "main"
+    
+    # AWS RDS MySQL Database
+    - name: "aws-rds-mysql"
+      provider: "aws_rds"
+      database_type: "mysql"
+      host: "mydb.cluster-xyz.us-east-1.rds.amazonaws.com"
+      port: 3306
+      username: "admin"
+      password: "${RDS_PASSWORD}"
+      database: "myapp"
+      ssl: true
+      region: "us-east-1"
+      max_open_conns: 25
+      max_idle_conns: 10
+      ssl_ca_path: "/path/to/rds-ca-2019-root.pem"
+    
+    # AWS RDS PostgreSQL Database
+    - name: "aws-rds-postgres"
+      provider: "aws_rds"
+      database_type: "postgres"
+      host: "mydb.cluster-xyz.us-east-1.rds.amazonaws.com"
+      port: 5432
+      username: "postgres"
+      password: "${RDS_PASSWORD}"
+      database: "myapp"
+      ssl: true
+      ssl_mode: "require"
+      region: "us-east-1"
+      max_open_conns: 25
+      max_idle_conns: 10
+    
+    # Google Cloud SQL MySQL Database
+    - name: "gcp-sql-mysql"
+      provider: "google_cloud"
+      database_type: "mysql"
+      host: "10.123.456.789"  # Private IP or public IP
+      port: 3306
+      username: "root"
+      password: "${GCP_SQL_PASSWORD}"
+      database: "myapp"
+      ssl: true
+      project_id: "${GCP_PROJECT_ID}"
+      instance_id: "${GCP_INSTANCE_ID}"
+      region: "us-central1"
+      max_open_conns: 25
+      max_idle_conns: 10
+      ssl_ca_path: "/path/to/server-ca.pem"
+      ssl_cert_path: "/path/to/client-cert.pem"
+      ssl_key_path: "/path/to/client-key.pem"
+    
+    # Google Cloud SQL PostgreSQL Database
+    - name: "gcp-sql-postgres"
+      provider: "google_cloud"
+      database_type: "postgres"
+      host: "10.123.456.789"
+      port: 5432
+      username: "postgres"
+      password: "${GCP_SQL_PASSWORD}"
+      database: "myapp"
+      ssl: true
+      ssl_mode: "require"
+      project_id: "${GCP_PROJECT_ID}"
+      instance_id: "${GCP_INSTANCE_ID}"
+      region: "us-central1"
+      max_open_conns: 25
+      max_idle_conns: 10
+
+    # ==========================================
+    # FUTURE IMPLEMENTATIONS (Phase 2)
+    # ==========================================
+    
+    # MongoDB Database (placeholder - will be implemented in Phase 2)
+    - name: "mongodb"
+      provider: "mongodb"
+      database_type: "mongodb"
+      connection_url: "mongodb+srv://${MONGO_USERNAME}:${MONGO_PASSWORD}@cluster.mongodb.net/${MONGO_DATABASE}"
+      ssl: true
+      max_open_conns: 20
+      max_idle_conns: 5
+    
+    # Google BigQuery (placeholder - will be implemented in Phase 2)
+    - name: "bigquery"
+      provider: "bigquery"
+      database_type: "bigquery"
+      project_id: "${GCP_PROJECT_ID}"
+      database: "${BIGQUERY_DATASET_ID}"
+      ssl: true
+      max_open_conns: 10
+      max_idle_conns: 2
+
+# ==========================================
+# ENVIRONMENT VARIABLES
+# ==========================================
+#
+# You can reference environment variables in your configuration using ${VARIABLE_NAME}
+# Set these in your environment before starting MCPDB:
+#
+# # Supabase
+# export SUPABASE_PROJECT_REF="your-project-ref"
+# export SUPABASE_PASSWORD="your-password"
+#
+# # PlanetScale
+# export PLANETSCALE_ORG="your-organization"
+# export PLANETSCALE_DATABASE="your-database"
+# export PLANETSCALE_USERNAME="your-username"
+# export PLANETSCALE_PASSWORD="your-password"
+#
+# # AWS RDS
+# export RDS_PASSWORD="your-rds-password"
+#
+# # Google Cloud SQL
+# export GCP_PROJECT_ID="your-project-id"
+# export GCP_INSTANCE_ID="your-instance-id"
+# export GCP_SQL_PASSWORD="your-password"
+#
+# # MongoDB
+# export MONGO_USERNAME="your-username"
+# export MONGO_PASSWORD="your-password"
+# export MONGO_DATABASE="your-database"
+#
+# # BigQuery
+# export BIGQUERY_DATASET_ID="your-dataset"
+#
+# # Gemini AI
+# export GEMINI_API_KEY="your-gemini-api-key"
+
+# ==========================================
+# MINIMAL CONFIGURATIONS
+# ==========================================
+#
+# For quick setup, you can use these minimal configurations:
+
+# Minimal SQLite (just for testing)
+# databases:
+#   providers:
+#     - name: "test"
+#       provider: "local"
+#       database_type: "sqlite"
+#       path: "./test.db"
+
+# Minimal with connection URL
+# databases:
+#   providers:
+#     - name: "mydb"
+#       provider: "local"  # Will be auto-detected
+#       database_type: "postgres"  # Will be auto-detected
+#       connection_url: "postgresql://user:pass@localhost:5432/database"

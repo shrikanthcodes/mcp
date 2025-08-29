@@ -1,0 +1,59 @@
+{
+  "query_id": "customers_by_country",
+  "name": "Customers by Country",
+  "sql": "SELECT Country, COUNT(*) AS customers FROM Customer GROUP BY Country ORDER BY customers DESC LIMIT 5",
+  "columns": [
+    "Country",
+    "customers"
+  ],
+  "rows": [
+    [
+      "VVNB",
+      "MTM="
+    ],
+    [
+      "Q2FuYWRh",
+      "OA=="
+    ],
+    [
+      "QnJhemls",
+      "NQ=="
+    ],
+    [
+      "RnJhbmNl",
+      "NQ=="
+    ],
+    [
+      "R2VybWFueQ==",
+      "NA=="
+    ]
+  ],
+  "row_count": 5,
+  "runs": [
+    {
+      "connect_us": 357,
+      "query_us": 154,
+      "rows": 5
+    },
+    {
+      "connect_us": 323,
+      "query_us": 126,
+      "rows": 5
+    },
+    {
+      "connect_us": 325,
+      "query_us": 121,
+      "rows": 5
+    },
+    {
+      "connect_us": 313,
+      "query_us": 131,
+      "rows": 5
+    },
+    {
+      "connect_us": 364,
+      "query_us": 134,
+      "rows": 5
+    }
+  ]
+}

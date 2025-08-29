@@ -1,0 +1,278 @@
+# Proxy Configuration Examples for MCPDB
+# This file demonstrates how to configure proxy connections for various database providers
+
+service:
+  name: "mcpdb"
+  version: "1.0.0"
+
+databases:
+  default_path: "./data"
+  connection_pool:
+    max_open_conns: 25
+    max_idle_conns: 10
+    conn_max_lifetime: "5m"
+  
+  # List of database providers with proxy configurations
+  providers:
+    
+    # ==========================================
+    # GOOGLE CLOUD SQL WITH CLOUD-SQL-PROXY
+    # ==========================================
+    
+    # Google Cloud SQL MySQL with cloud-sql-proxy
+    - name: "gcp-mysql-proxy"
+      provider: "google-cloud"
+      database_type: "mysql"
+      host: "your-instance-ip"  # Original host (will be overridden by proxy)
+      port: 3306
+      username: "your_username"
+      password: "your_password"
+      database: "your_database"
+      ssl: true
+      max_open_conns: 20
+      max_idle_conns: 5
+      proxy:
+        type: "cloud-sql-proxy"
+        instance: "your-project:your-region:your-instance-name"
+        local_port: 3306
+        auto_start: true
+        timeout: 30
+        options:
+          verbose: true
+          structured_logs: true
+    
+    # Google Cloud SQL PostgreSQL with cloud-sql-proxy
+    - name: "gcp-postgres-proxy"
+      provider: "google-cloud"
+      database_type: "postgres"
+      host: "your-instance-ip"
+      port: 5432
+      username: "postgres"
+      password: "your_password"
+      database: "your_database"
+      ssl: true
+      ssl_mode: "verify-ca"
+      ssl_ca_path: "/path/to/server-ca.pem"
+      ssl_cert_path: "/path/to/client-cert.pem"
+      ssl_key_path: "/path/to/client-key.pem"
+      max_open_conns: 20
+      max_idle_conns: 5
+      proxy:
+        type: "cloud-sql-proxy"
+        instance: "your-project:your-region:your-instance-name"
+        local_port: 5432
+        auto_start: true
+        timeout: 30
+
+    # ==========================================
+    # AWS RDS WITH RDS PROXY
+    # ==========================================
+    
+    # AWS RDS MySQL with RDS Proxy
+    - name: "aws-rds-mysql-proxy"
+      provider: "aws-rds"
+      database_type: "mysql"
+      host: "your-rds-proxy-endpoint.proxy-xxxxx.region.rds.amazonaws.com"
+      port: 3306
+      username: "your_username"
+      password: "your_password"
+      database: "your_database"
+      region: "us-west-2"
+      ssl: true
+      ssl_ca_path: "/path/to/rds-ca-2019-root.pem"
+      max_open_conns: 20
+      max_idle_conns: 5
+      proxy:
+        type: "aws-rds-proxy"
+        host: "your-rds-proxy-endpoint.proxy-xxxxx.region.rds.amazonaws.com"
+        port: 3306
+        region: "us-west-2"
+        auto_start: false  # RDS Proxy is managed by AWS
+    
+    # AWS RDS PostgreSQL with RDS Proxy
+    - name: "aws-rds-postgres-proxy"
+      provider: "aws-rds"
+      database_type: "postgres"
+      host: "your-rds-proxy-endpoint.proxy-xxxxx.region.rds.amazonaws.com"
+      port: 5432
+      username: "your_username"
+      password: "your_password"
+      database: "your_database"
+      region: "us-west-2"
+      ssl: true
+      ssl_mode: "verify-ca"
+      ssl_ca_path: "/path/to/rds-ca-2019-root.pem"
+      max_open_conns: 20
+      max_idle_conns: 5
+      proxy:
+        type: "aws-rds-proxy"
+        host: "your-rds-proxy-endpoint.proxy-xxxxx.region.rds.amazonaws.com"
+        port: 5432
+        region: "us-west-2"
+        auto_start: false
+
+    # ==========================================
+    # SSH TUNNEL PROXY
+    # ==========================================
+    
+    # MySQL through SSH tunnel
+    - name: "mysql-ssh-tunnel"
+      provider: "local"
+      database_type: "mysql"
+      host: "remote-mysql-server.com"
+      port: 3306
+      username: "mysql_user"
+      password: "mysql_password"
+      database: "myapp"
+      ssl: false
+      max_open_conns: 15
+      max_idle_conns: 5
+      proxy:
+        type: "ssh"
+        host: "bastion-server.com"
+        port: 22
+        username: "ssh_user"
+        password: "ssh_password"  # Or use auth_token for key-based auth
+        local_port: 3306
+        auto_start: true
+        options:
+          StrictHostKeyChecking: "no"
+          UserKnownHostsFile: "/dev/null"
+    
+    # PostgreSQL through SSH tunnel with key authentication
+    - name: "postgres-ssh-tunnel"
+      provider: "local"
+      database_type: "postgres"
+      host: "remote-postgres-server.com"
+      port: 5432
+      username: "postgres_user"
+      password: "postgres_password"
+      database: "myapp"
+      ssl: false
+      max_open_conns: 15
+      max_idle_conns: 5
+      proxy:
+        type: "ssh"
+        host: "bastion-server.com"
+        port: 22
+        username: "ssh_user"
+        auth_token: "/path/to/private_key"  # SSH private key path
+        local_port: 5432
+        auto_start: true
+        options:
+          StrictHostKeyChecking: "no"
+          UserKnownHostsFile: "/dev/null"
+
+    # ==========================================
+    # SOCKS PROXY
+    # ==========================================
+    
+    # MySQL through SOCKS proxy
+    - name: "mysql-socks-proxy"
+      provider: "local"
+      database_type: "mysql"
+      host: "remote-mysql-server.com"
+      port: 3306
+      username: "mysql_user"
+      password: "mysql_password"
+      database: "myapp"
+      ssl: false
+      max_open_conns: 15
+      max_idle_conns: 5
+      proxy:
+        type: "socks"
+        host: "socks-proxy-server.com"
+        port: 1080
+        username: "proxy_user"  # Optional
+        password: "proxy_password"  # Optional
+        local_port: 3306
+        auto_start: false  # SOCKS proxy is typically already running
+        timeout: 30
+
+    # ==========================================
+    # HTTP PROXY
+    # ==========================================
+    
+    # PostgreSQL through HTTP proxy
+    - name: "postgres-http-proxy"
+      provider: "local"
+      database_type: "postgres"
+      host: "remote-postgres-server.com"
+      port: 5432
+      username: "postgres_user"
+      password: "postgres_password"
+      database: "myapp"
+      ssl: false
+      max_open_conns: 15
+      max_idle_conns: 5
+      proxy:
+        type: "http"
+        host: "http-proxy-server.com"
+        port: 8080
+        username: "proxy_user"  # Optional
+        password: "proxy_password"  # Optional
+        local_port: 5432
+        auto_start: false
+        timeout: 30
+
+    # ==========================================
+    # SUPABASE WITH SSH TUNNEL
+    # ==========================================
+    
+    # Supabase through SSH tunnel (for private networks)
+    - name: "supabase-ssh-tunnel"
+      provider: "supabase"
+      database_type: "postgres"
+      host: "db.your-project-ref.supabase.co"
+      port: 5432
+      username: "postgres"
+      password: "your_supabase_password"
+      database: "postgres"
+      ssl: false  # Disabled because SSH tunnel handles encryption
+      max_open_conns: 20
+      max_idle_conns: 5
+      proxy:
+        type: "ssh"
+        host: "bastion-server.com"
+        port: 22
+        username: "ssh_user"
+        auth_token: "/path/to/private_key"
+        local_port: 5432
+        auto_start: true
+        options:
+          StrictHostKeyChecking: "no"
+          UserKnownHostsFile: "/dev/null"
+
+    # ==========================================
+    # CUSTOM PROXY CONFIGURATION
+    # ==========================================
+    
+    # Custom proxy configuration
+    - name: "custom-proxy-example"
+      provider: "local"
+      database_type: "mysql"
+      host: "remote-database.com"
+      port: 3306
+      username: "db_user"
+      password: "db_password"
+      database: "myapp"
+      ssl: false
+      max_open_conns: 15
+      max_idle_conns: 5
+      proxy:
+        type: "custom"
+        host: "custom-proxy-server.com"
+        port: 8080
+        username: "proxy_user"
+        password: "proxy_password"
+        local_port: 3306
+        auto_start: false
+        timeout: 60
+        options:
+          custom_option1: "value1"
+          custom_option2: "value2"
+
+logging:
+  level: "info"
+  format: "json"
+  output: "stdout"

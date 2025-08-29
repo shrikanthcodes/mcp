@@ -1,0 +1,41 @@
+{
+  "query_id": "album_count",
+  "name": "Album Count",
+  "sql": "SELECT COUNT(*) AS album_count FROM album",
+  "columns": [
+    "album_count"
+  ],
+  "rows": [
+    [
+      347
+    ]
+  ],
+  "row_count": 1,
+  "runs": [
+    {
+      "connect_us": 6596,
+      "query_us": 1336,
+      "rows": 1
+    },
+    {
+      "connect_us": 5122,
+      "query_us": 1469,
+      "rows": 1
+    },
+    {
+      "connect_us": 4479,
+      "query_us": 1005,
+      "rows": 1
+    },
+    {
+      "connect_us": 3779,
+      "query_us": 904,
+      "rows": 1
+    },
+    {
+      "connect_us": 3398,
+      "query_us": 738,
+      "rows": 1
+    }
+  ]
+}

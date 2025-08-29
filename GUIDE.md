@@ -549,6 +549,115 @@ Example AI interactions:
 # Suggests: "Consider adding an index on 'column' for better performance"
 ```
 
+## 🔧 Advanced Configuration
+
+### Proxy Support
+
+MCPDB now supports proxy connections for all database providers, enabling secure connections through various proxy types:
+
+#### Cloud SQL Proxy (Google Cloud)
+
+```yaml
+databases:
+  providers:
+    - name: "gcp-mysql-proxy"
+      provider: "google-cloud"
+      database_type: "mysql"
+      host: "your-instance-ip"
+      port: 3306
+      username: "your_username"
+      password: "your_password"
+      database: "your_database"
+      ssl: false  # Disabled because cloud-sql-proxy handles SSL
+      proxy:
+        type: "cloud-sql-proxy"
+        instance: "your-project:your-region:your-instance-name"
+        local_port: 3306
+        auto_start: true
+        timeout: 30
+```
+
+#### SSH Tunnel Proxy
+
+```yaml
+databases:
+  providers:
+    - name: "private-mysql"
+      provider: "local"
+      database_type: "mysql"
+      host: "internal-db.company.com"
+      port: 3306
+      username: "db_user"
+      password: "db_password"
+      database: "myapp"
+      ssl: false
+      proxy:
+        type: "ssh"
+        host: "bastion.company.com"
+        port: 22
+        username: "ssh_user"
+        auth_token: "/home/user/.ssh/id_rsa"
+        local_port: 3306
+        auto_start: true
+        options:
+          StrictHostKeyChecking: "no"
+```
+
+#### AWS RDS Proxy
+
+```yaml
+databases:
+  providers:
+    - name: "aws-rds-proxy"
+      provider: "aws-rds"
+      database_type: "mysql"
+      host: "my-proxy.proxy-xxxxx.us-west-2.rds.amazonaws.com"
+      port: 3306
+      username: "db_user"
+      password: "db_password"
+      database: "myapp"
+      region: "us-west-2"
+      ssl: true
+      proxy:
+        type: "aws-rds-proxy"
+        host: "my-proxy.proxy-xxxxx.us-west-2.rds.amazonaws.com"
+        port: 3306
+        region: "us-west-2"
+        auto_start: false  # Managed by AWS
+```
+
+#### Supported Proxy Types
+
+- **cloud-sql-proxy**: Google Cloud SQL proxy with automatic process management
+- **aws-rds-proxy**: AWS RDS Proxy managed service
+- **ssh**: SSH tunnel through bastion hosts
+- **socks**: Generic SOCKS proxy support
+- **http**: HTTP proxy support
+- **custom**: Custom proxy configurations
+
+#### Proxy Management Features
+
+- **Automatic Start/Stop**: Proxies start automatically when `auto_start: true`
+- **Health Monitoring**: Regular health checks and automatic reconnection
+- **SSL Handling**: Automatic SSL/TLS configuration for proxy connections
+- **Connection Pooling**: Works seamlessly with connection pooling
+- **Cleanup**: Automatic cleanup on disconnect
+
+For detailed proxy configuration options, see `docs/PROXY_SUPPORT.md`.
+
+### Environment Variables
+
+```bash
+# Database credentials
+export DB_PASSWORD="your-secure-password"
+export GEMINI_API_KEY="your-gemini-api-key"
+
+# Cloud credentials
+export GOOGLE_APPLICATION_CREDENTIALS="/path/to/service-account.json"
+export AWS_ACCESS_KEY_ID="your-aws-access-key"
+export AWS_SECRET_ACCESS_KEY="your-aws-secret-key"
+```
+
 ## 📊 Monitoring and Debugging
 
 ### Step 22: Metrics and Logging
@@ -826,3 +935,138 @@ You now have a comprehensive understanding of MCPDB! You've learned:
 - [Community Discord/Slack](https://discord.gg/your-community)
 
 Happy querying! 🎉
+
+
+
+
+
+MCPDB Development Todo List - Complete Sequential Plan
+
+  Phase 1: Core Infrastructure ✅ COMPLETED
+
+  1. ✅ Refactor core database connection system for unified cloud and local provider support
+  2. ✅ Implement minimal user input collection system for database configuration
+  3. ✅ Create dynamic configuration wizard for automatic provider detection
+
+  Phase 2: Cloud Database Providers ✅ COMPLETED
+
+  4. ✅ Implement Google Cloud SQL (MySQL) provider with optimized connection handling
+  5. ✅ Implement BigQuery provider with native API integration
+  6. ✅ Implement MongoDB Cloud Atlas provider with MongoDB driver
+  7. ✅ Implement AWS RDS provider with IAM authentication support 
+  8. ✅  Enhance Supabase provider with complete SDK integration 
+
+  Phase 3: Query & Interface Layer
+
+  9. ✅ Create universal query interface that abstracts SQL and NoSQL differences 
+  10. ✅ Enhance natural language query processing with multi-database context awareness
+  11. ✅ Implement comprehensive proxy support for all database connections (cloud-sql-proxy, SSH tunnels, SOCKS, HTTP proxies)
+  12. ✅ Implement connection validation and health checking for all providers
+
+  Phase 4: Access Control & Security
+
+  13. ✅ Create user permission and access control framework
+  14. ✅ Implement role-based access control (RBAC) system
+  15. ✅ Add database-level and table-level permission enforcement
+  16. ✅ Create local database discovery system for development environments
+  17. ✅ Implement secure credential management with encryption at rest
+
+  Phase 5: Performance & Features
+
+  18. ✅ Build comprehensive error handling and user-friendly error messages
+  19. ✅ Add query result caching and performance optimization
+  20. ✅ Implement query history and favorites system
+  21. ✅ Create database backup and restore functionality
+
+  Phase 6: Premium Cloud Offering
+
+  22. ✅ Design and implement cloud service architecture for premium offering
+  23. ✅ Create web-based UI for database management and visualization
+  24. ✅ Implement user account management and authentication system
+  25. ✅ Add subscription and billing management for premium features
+
+  Phase 7: Documentation & Testing
+
+  26. ⏳ Create comprehensive API documentation and examples
+  27. ⏳ Implement comprehensive testing suite for all database providers
+  28. ⏳ Add performance benchmarking and load testing
+  29. ⏳ Create deployment and CI/CD pipeline
+
+
+  [8 tools called]
+
+Based on my analysis of your MCP DB project, I've created a comprehensive technical roadmap for the four major feature enhancements you requested. Here's my assessment as a World Class Tech Lead:
+
+## **Current Architecture Assessment**
+
+Your MCP DB project has an excellent foundation:
+- **Solid MCP Protocol Implementation**: Full 2024-11-05 spec compliance
+- **Multi-Database Support**: SQLite, MySQL, PostgreSQL with connection pooling  
+- **AI Integration**: Gemini AI for natural language → SQL conversion
+- **Security Foundation**: Google Secret Manager integration
+- **Monitoring**: Prometheus metrics and structured logging
+
+## **Detailed Technical Roadmap**
+
+### **🎯 Phase 1: AI-Generated Visualizations**
+
+**Current Gap**: Your `execute_query_natural_language` returns raw data but no visualizations.
+
+**Technical Approach**:
+- Extend Gemini prompts to include visualization recommendations
+- Create new MCP tool `generate_visualization` 
+- Integrate Chart.js/D3.js for web rendering, matplotlib for CLI
+- Add visualization metadata to query results
+
+**Architecture Impact**:
+- New `visualization` service package
+- Extend `mcp/protocol.go` with visualization content types
+- Update web UI with chart rendering capabilities
+
+### **🔧 Phase 2: Multi-Source Data Enrichment**
+
+**Current Gap**: Single database queries only.
+
+**Technical Approach**:
+- Build federation query planner
+- Implement cross-database join capabilities  
+- Create result correlation engine
+- Add intelligent source selection based on schema analysis
+
+**Architecture Impact**:
+- New `federation` package for query planning
+- Extend `database/manager.go` with multi-source capabilities
+- New MCP tool `execute_federated_query`
+- Implement distributed transaction management
+
+### **🧠 Phase 3: Copilot/RAG System**
+
+**Current Gap**: No contextual memory or cross-query intelligence.
+
+**Technical Approach**:
+- Implement vector embeddings for schemas and sample data
+- Build RAG context retrieval system
+- Create conversational memory management
+- Integrate with existing Gemini client
+
+**Architecture Impact**:
+- New `rag` package with vector indexing
+- Extend Gemini client with RAG capabilities
+- New MCP tool `copilot_chat` with session management
+- Web UI chat interface for copilot interactions
+
+### **🔒 Phase 4: SOC2 Security Compliance**
+
+**Current Gap**: Basic secret management, needs comprehensive SOC2 controls.
+
+**Technical Approach**:
+- Implement envelope encryption for all credentials
+- Add comprehensive audit trails
+- Build RBAC for credential access
+- Create automated rotation systems
+
+**Architecture Impact**:
+- Enhance `secrets/` package with SOC2 controls
+- New audit logging system
+- Credential rotation scheduler
+- Security monitoring and alerting

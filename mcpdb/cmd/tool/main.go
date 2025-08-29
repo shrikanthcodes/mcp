@@ -39,6 +39,7 @@ func createRootCommand() *cobra.Command {
 	rootCmd.AddCommand(createQueryCommand(&configPath, &databaseName))
 	rootCmd.AddCommand(createAnalyzeCommand(&configPath, &databaseName))
 	rootCmd.AddCommand(createMCPServerCommand(&configPath))
+	rootCmd.AddCommand(createGoldenCommand(&configPath, &databaseName))
 
 	return rootCmd
 }

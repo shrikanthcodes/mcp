@@ -1,0 +1,59 @@
+{
+  "query_id": "tracks_by_artist",
+  "name": "Top Artists by Tracks",
+  "sql": "SELECT ar.Name AS artist, COUNT(t.TrackId) AS tracks FROM Track t JOIN Album al ON t.AlbumId = al.AlbumId JOIN Artist ar ON al.ArtistId = ar.ArtistId GROUP BY ar.Name ORDER BY tracks DESC LIMIT 5",
+  "columns": [
+    "artist",
+    "tracks"
+  ],
+  "rows": [
+    [
+      "SXJvbiBNYWlkZW4=",
+      "MjEz"
+    ],
+    [
+      "VTI=",
+      "MTM1"
+    ],
+    [
+      "TGVkIFplcHBlbGlu",
+      "MTE0"
+    ],
+    [
+      "TWV0YWxsaWNh",
+      "MTEy"
+    ],
+    [
+      "TG9zdA==",
+      "OTI="
+    ]
+  ],
+  "row_count": 5,
+  "runs": [
+    {
+      "connect_us": 397,
+      "query_us": 1481,
+      "rows": 5
+    },
+    {
+      "connect_us": 411,
+      "query_us": 1212,
+      "rows": 5
+    },
+    {
+      "connect_us": 445,
+      "query_us": 1485,
+      "rows": 5
+    },
+    {
+      "connect_us": 456,
+      "query_us": 1307,
+      "rows": 5
+    },
+    {
+      "connect_us": 366,
+      "query_us": 1207,
+      "rows": 5
+    }
+  ]
+}

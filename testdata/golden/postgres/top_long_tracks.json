@@ -1,0 +1,59 @@
+{
+  "query_id": "top_long_tracks",
+  "name": "Top 5 Longest Tracks",
+  "sql": "SELECT name, milliseconds FROM track ORDER BY milliseconds DESC LIMIT 5",
+  "columns": [
+    "name",
+    "milliseconds"
+  ],
+  "rows": [
+    [
+      "Occupation / Precipice",
+      5286953
+    ],
+    [
+      "Through a Looking Glass",
+      5088838
+    ],
+    [
+      "Greetings from Earth, Pt. 1",
+      2960293
+    ],
+    [
+      "The Man With Nine Lives",
+      2956998
+    ],
+    [
+      "Battlestar Galactica, Pt. 2",
+      2956081
+    ]
+  ],
+  "row_count": 5,
+  "runs": [
+    {
+      "connect_us": 2487,
+      "query_us": 1347,
+      "rows": 5
+    },
+    {
+      "connect_us": 2465,
+      "query_us": 1081,
+      "rows": 5
+    },
+    {
+      "connect_us": 2718,
+      "query_us": 1135,
+      "rows": 5
+    },
+    {
+      "connect_us": 3054,
+      "query_us": 1143,
+      "rows": 5
+    },
+    {
+      "connect_us": 3175,
+      "query_us": 1195,
+      "rows": 5
+    }
+  ]
+}
