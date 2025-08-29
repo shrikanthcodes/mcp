@@ -1,0 +1,10 @@
+{
+  "query_id": "album_count",
+  "name": "Album Count",
+  "sql": "SELECT COUNT(*) AS album_count FROM albums",
+  "columns": null,
+  "rows": null,
+  "row_count": 0,
+  "runs": null,
+  "error": "query failed for album_count: no such table: albums"
+}

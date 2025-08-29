@@ -1,0 +1,11 @@
+{
+  "database": "mysql",
+  "runs": 3,
+  "captured_at": "2025-08-29T17:37:04-05:00",
+  "connect_p50_us": 0,
+  "connect_p95_us": 0,
+  "query_p50_us": 0,
+  "query_p95_us": 0,
+  "total_queries": 4,
+  "failed_queries": 4
+}

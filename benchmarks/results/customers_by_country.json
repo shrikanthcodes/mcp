@@ -1,0 +1,10 @@
+{
+  "query_id": "customers_by_country",
+  "name": "Customers by Country",
+  "sql": "SELECT Country, COUNT(*) AS customers FROM customers GROUP BY Country ORDER BY customers DESC LIMIT 5",
+  "columns": null,
+  "rows": null,
+  "row_count": 0,
+  "runs": null,
+  "error": "query failed for customers_by_country: no such table: customers"
+}
