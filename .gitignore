@@ -1,0 +1,53 @@
+# OS files
+.DS_Store
+
+# Build artifacts
+bin/
+dist/
+build/
+
+# Go build outputs
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Project-specific bins and logs
+mcpdb/bin/
+logs/
+mcpdb/logs/
+*.log
+
+# Env / secrets
+.env
+.env.*
+credentials/
+mcpdb/secrets/
+
+# Database files and benchmark datasets
+benchmarks/data/
+benchmarks/chinook-database-master/
+*.db
+*.sqlite
+*.sqlite3
+*.ibd
+*.frm
+*.myd
+*.myi
+*.ldf
+*.mdf
+*.ndf
+
+# Docker volumes
+volumes/
+docker-volume/
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
