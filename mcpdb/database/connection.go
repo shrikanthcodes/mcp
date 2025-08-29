@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	_ "github.com/denisenkom/go-mssqldb"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
@@ -23,6 +24,7 @@ const (
 	SQLite     DatabaseType = "sqlite"
 	MySQL      DatabaseType = "mysql"
 	PostgreSQL DatabaseType = "postgres"
+	SQLServer  DatabaseType = "sqlserver"
 )
 
 // DatabaseConfig holds configuration for a specific database connection
@@ -204,6 +206,24 @@ func (cp *ConnectionPool) GetConnectionWithConfig(dbConfig DatabaseConfig) (*sql
 				dataSourceName += fmt.Sprintf(" sslkey=%s", dbConfig.SSLKey)
 			}
 
+		case SQLServer:
+			driverName = "sqlserver"
+			port := dbConfig.Port
+			if port == 0 {
+				port = 1433
+			}
+
+			// Build SQL Server connection string
+			dataSourceName = fmt.Sprintf("server=%s;port=%d;user id=%s;password=%s;database=%s",
+				dbConfig.Host, port, dbConfig.Username, dbConfig.Password, dbConfig.Database)
+
+			// Add encryption options if SSL is enabled
+			if dbConfig.UseSSL {
+				dataSourceName += ";encrypt=true;trustservercertificate=true"
+			} else {
+				dataSourceName += ";encrypt=false"
+			}
+
 		default:
 			return nil, fmt.Errorf("unsupported database type: %s", dbConfig.Type)
 		}
@@ -295,6 +315,15 @@ func NewDBManagerWithConfig(dbConfig DatabaseConfig, poolConfig PoolConfig) (*DB
 		}
 		dataSourceName = fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
 			dbConfig.Host, port, dbConfig.Username, dbConfig.Password, dbConfig.Database, sslMode)
+
+	case SQLServer:
+		driverName = "sqlserver"
+		port := dbConfig.Port
+		if port == 0 {
+			port = 1433
+		}
+		dataSourceName = fmt.Sprintf("server=%s;port=%d;user id=%s;password=%s;database=%s;encrypt=false",
+			dbConfig.Host, port, dbConfig.Username, dbConfig.Password, dbConfig.Database)
 
 	default:
 		return nil, fmt.Errorf("unsupported database type: %s", dbConfig.Type)

@@ -1,7 +1,7 @@
 {
   "query_id": "top_long_tracks",
   "name": "Top 5 Longest Tracks",
-  "sql": "SELECT Name, Milliseconds FROM tracks ORDER BY Milliseconds DESC LIMIT 5",
+  "sql": "SELECT TOP 5 Name, Milliseconds FROM Track ORDER BY Milliseconds DESC",
   "columns": [
     "Name",
     "Milliseconds"
@@ -31,18 +31,18 @@
   "row_count": 5,
   "runs": [
     {
-      "connect_ms": 0,
-      "query_ms": 1,
+      "connect_us": 5832,
+      "query_us": 10511,
       "rows": 5
     },
     {
-      "connect_ms": 0,
-      "query_ms": 0,
+      "connect_us": 5938,
+      "query_us": 985,
       "rows": 5
     },
     {
-      "connect_ms": 0,
-      "query_ms": 0,
+      "connect_us": 4808,
+      "query_us": 827,
       "rows": 5
     }
   ]

@@ -44,6 +44,15 @@ databases:
       username: "root"
       password: "password"
       database: "chinook"
+
+    # SQL Server (docker local)
+    sqlserver:
+      type: "sqlserver"
+      host: "127.0.0.1"
+      port: 1433
+      username: "sa"
+      password: "YourStrong!Passw0rd"
+      database: "chinook"
     
     # Cloud MySQL examples (PlanetScale, AWS RDS, Google Cloud SQL)
     # planetscale_db:

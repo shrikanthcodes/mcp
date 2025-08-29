@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	_ "github.com/denisenkom/go-mssqldb"
 	_ "github.com/go-sql-driver/mysql"
 	_ "github.com/lib/pq"
 	_ "github.com/mattn/go-sqlite3"
@@ -195,7 +196,19 @@ func getChinookQueriesForDB(dbType string) []goldenQuery {
 			{ID: "customers_by_country", Name: "Customers by Country", SQL: "SELECT Country, COUNT(*) AS customers FROM Customer GROUP BY Country ORDER BY customers DESC LIMIT 5"},
 		}
 	case "postgres":
-		fallthrough
+		return []goldenQuery{
+			{ID: "album_count", Name: "Album Count", SQL: "SELECT COUNT(*) AS album_count FROM album"},
+			{ID: "top_long_tracks", Name: "Top 5 Longest Tracks", SQL: "SELECT name, milliseconds FROM track ORDER BY milliseconds DESC LIMIT 5"},
+			{ID: "tracks_by_artist", Name: "Top Artists by Tracks", SQL: "SELECT ar.name AS artist, COUNT(t.track_id) AS tracks FROM track t JOIN album al ON t.album_id = al.album_id JOIN artist ar ON al.artist_id = ar.artist_id GROUP BY ar.name ORDER BY tracks DESC LIMIT 5"},
+			{ID: "customers_by_country", Name: "Customers by Country", SQL: "SELECT country, COUNT(*) AS customers FROM customer GROUP BY country ORDER BY customers DESC LIMIT 5"},
+		}
+	case "sqlserver":
+		return []goldenQuery{
+			{ID: "album_count", Name: "Album Count", SQL: "SELECT COUNT(*) AS album_count FROM Album"},
+			{ID: "top_long_tracks", Name: "Top 5 Longest Tracks", SQL: "SELECT TOP 5 Name, Milliseconds FROM Track ORDER BY Milliseconds DESC"},
+			{ID: "tracks_by_artist", Name: "Top Artists by Tracks", SQL: "SELECT TOP 5 ar.Name AS artist, COUNT(t.TrackId) AS tracks FROM Track t JOIN Album al ON t.AlbumId = al.AlbumId JOIN Artist ar ON al.ArtistId = ar.ArtistId GROUP BY ar.Name ORDER BY tracks DESC"},
+			{ID: "customers_by_country", Name: "Customers by Country", SQL: "SELECT TOP 5 Country, COUNT(*) AS customers FROM Customer GROUP BY Country ORDER BY customers DESC"},
+		}
 	default:
 		return []goldenQuery{
 			{ID: "album_count", Name: "Album Count", SQL: "SELECT COUNT(*) AS album_count FROM album"},
@@ -330,6 +343,15 @@ func openDatabaseConnection(dbConfig database.DatabaseConfig) (*sql.DB, error) {
 		}
 		dataSourceName = fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
 			dbConfig.Host, port, dbConfig.Username, dbConfig.Password, dbConfig.Database, sslMode)
+
+	case "sqlserver":
+		driverName = "sqlserver"
+		port := dbConfig.Port
+		if port == 0 {
+			port = 1433
+		}
+		dataSourceName = fmt.Sprintf("server=%s;port=%d;user id=%s;password=%s;database=%s;encrypt=false;trustServerCertificate=true",
+			dbConfig.Host, port, dbConfig.Username, dbConfig.Password, dbConfig.Database)
 
 	default:
 		return nil, fmt.Errorf("unsupported database type: %s", dbConfig.Type)
