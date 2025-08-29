@@ -5,6 +5,10 @@
 bin/
 dist/
 build/
+tool
+server
+mcpdb/tool
+mcpdb/server
 
 # Go build outputs
 *.exe
@@ -27,9 +31,12 @@ mcpdb/logs/
 credentials/
 mcpdb/secrets/
 
-# Database files and benchmark datasets
+# Database files and Docker volumes
+benchmarks/db/
 benchmarks/data/
-benchmarks/chinook-database-master/
+data/
+volumes/
+docker-volume/
 *.db
 *.sqlite
 *.sqlite3
@@ -40,10 +47,6 @@ benchmarks/chinook-database-master/
 *.ldf
 *.mdf
 *.ndf
-
-# Docker volumes
-volumes/
-docker-volume/
 
 # Editor/IDE
 .vscode/

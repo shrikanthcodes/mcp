@@ -14,7 +14,7 @@ gemini:
 
 # Database Configuration
 databases:
-  default_path: "mcpdb/test/data"
+  default_path: "test/data"
   connection_pool:
     max_open_conns: 10
     max_idle_conns: 5
@@ -24,7 +24,7 @@ databases:
     # SQLite database (default behavior)
     chinook:
       type: "sqlite"
-      path: "mcpdb/test/data/chinook.db"
+      path: "test/data/chinook.db"
     
     # PostgreSQL (docker local)
     chinook_pg:
@@ -43,6 +43,15 @@ databases:
       port: 3306
       username: "root"
       password: "password"
+      database: "chinook"
+
+    # SQL Server (docker local)
+    sqlserver:
+      type: "sqlserver"
+      host: "127.0.0.1"
+      port: 1433
+      username: "sa"
+      password: "YourStrong!Passw0rd"
       database: "chinook"
     
     # Cloud MySQL examples (PlanetScale, AWS RDS, Google Cloud SQL)

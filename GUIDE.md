@@ -1070,3 +1070,58 @@ Your MCP DB project has an excellent foundation:
 - New audit logging system
 - Credential rotation scheduler
 - Security monitoring and alerting
+
+mcp/
+  ├── README.md
+  ├── Makefile
+  ├── config.yaml                   # Single configuration
+  ├── go.mod
+  ├── go.sum
+  │
+  ├── cmd/                          # Executables
+  │   ├── server/
+  │   ├── tool/
+  │   ├── wizard/
+  │   └── setup/
+  │
+  ├── internal/                     # Private packages
+  │   ├── auth/
+  │   ├── billing/
+  │   ├── cloud/
+  │   ├── config/
+  │   ├── database/
+  │   ├── federation/
+  │   ├── llm/
+  │   ├── mcp/
+  │   ├── monitoring/
+  │   ├── providers/
+  │   ├── rag/
+  │   ├── security/
+  │   ├── services/
+  │   ├── visualization/
+  │   └── wizard/
+  │
+  ├── web/                          # Web interface
+  │   ├── handlers/
+  │   ├── middleware/
+  │   └── router/
+  │
+  ├── docs/                         # Documentation
+  │   └── examples/
+  │
+  ├── test/                         # Test files
+  │   ├── data/
+  │   ├── queries/
+  │   └── golden/
+  │
+  ├── benchmarks/                   # Simplified benchmarks
+  │   └── scripts/                  # Only essential SQL scripts
+  │       ├── mysql/
+  │       ├── postgres/
+  │       └── sqlserver/
+  │
+  ├── examples/                     # Usage examples
+  ├── credentials/                  # API keys (gitignored)
+  ├── secrets/                      # Secret management
+  └── logs/                         # Application logs
+  

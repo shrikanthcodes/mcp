@@ -12,8 +12,8 @@ Date: 2025-08-29
 | sqlserver      | 5,924            | 90,360           | 1,882          | 24,730         | Docker container |
 
 Sources
-- SQLite: `testdata/golden/sqlite/summary.json`
-- Postgres: `testdata/golden/postgres/summary.json`
-- MySQL: `testdata/golden/mysql/summary.json`
-- SQL Server: `mcpdb/docs/examples/golden/summary.json`
+- SQLite: `../testdata/golden/sqlite/summary.json`
+- Postgres: `../testdata/golden/postgres/summary.json`
+- MySQL: `../testdata/golden/mysql/summary.json`
+- SQL Server: `../mcpdb/docs/examples/golden/summary.json`
 

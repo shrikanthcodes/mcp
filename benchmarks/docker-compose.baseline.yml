@@ -18,7 +18,7 @@ services:
       retries: 10
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
-      - ./chinook/postgres:/chinook
+      - ./scripts/postgres:/chinook
 
   mysql:
     image: mysql:8.0
@@ -37,7 +37,7 @@ services:
       retries: 20
     volumes:
       - ./data/mysql:/var/lib/mysql
-      - ./chinook/mysql:/chinook
+      - ./scripts/mysql:/chinook
 
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -51,7 +51,7 @@ services:
       - "1433:1433"
     volumes:
       - ./data/sqlserver:/var/opt/mssql/data
-      - ./chinook/sqlserver:/chinook
+      - ./scripts/sqlserver:/chinook
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P YourStrong!Passw0rd -Q 'SELECT 1' || exit 1"]
       interval: 10s
