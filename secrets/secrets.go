@@ -77,6 +77,23 @@ func (sm *SecretManager) GetGeminiAPIKey() (string, error) {
 	return sm.GetSecret(secretName)
 }
 
+// GetOpenAIAPIKey retrieves the OpenAI API key from Secret Manager
+func (sm *SecretManager) GetOpenAIAPIKey() (string, error) {
+	// Try the specific secret path first
+	secretPath := "projects/142753903700/secrets/openai-api-key/versions/latest"
+
+	// If that fails, try a more generic approach
+	secretName := "openai-api-key"
+
+	// Try the full path first
+	if value, err := sm.GetSecret(secretPath); err == nil {
+		return value, nil
+	}
+
+	// Fallback to just the secret name
+	return sm.GetSecret(secretName)
+}
+
 // Close closes the Secret Manager client
 func (sm *SecretManager) Close() error {
 	if sm != nil && sm.client != nil {

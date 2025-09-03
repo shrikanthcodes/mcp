@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/mcpdb/mcpdb/internal/config"
 	"github.com/mcpdb/mcpdb/internal/contracts"
 	"github.com/mcpdb/mcpdb/internal/engine"
 	"github.com/mcpdb/mcpdb/internal/llm"
@@ -220,17 +221,72 @@ func initializeServices() {
 		return // Already initialized
 	}
 	
+	// Load configuration from file if available, otherwise use defaults
+	var cfg *config.Config
+	var err error
+	
+	if configFile != "" {
+		cfg, err = config.LoadConfig(configFile)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Failed to load specified config file: %v\n", err)
+			os.Exit(1)
+		}
+	} else {
+		// Try default locations
+		if _, err := os.Stat("config.yaml"); err == nil {
+			cfg, err = config.LoadConfig("config.yaml")
+		} else if homeDir, err := os.UserHomeDir(); err == nil {
+			if _, err := os.Stat(homeDir + "/.mcpdb.yaml"); err == nil {
+				cfg, err = config.LoadConfig(homeDir + "/.mcpdb.yaml")
+			}
+		}
+		
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: Failed to load configuration: %v, using defaults\n", err)
+		}
+	}
+	
 	// Initialize OpenAI configuration
-	openaiConfig := llm.DefaultOpenAIConfig()
-	openaiConfig.APIKey = getEnv("OPENAI_API_KEY", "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")
+	var openaiConfig llm.OpenAIConfig
+	if cfg != nil {
+		openaiConfig = cfg.OpenAI
+	} else {
+		openaiConfig = llm.DefaultOpenAIConfig()
+	}
+	
+	if openaiConfig.Model == "" {
+		openaiConfig.Model = "gpt-4o-mini"
+	}
+	
+	// Override with environment variables if set
+	if envKey := getEnv("OPENAI_API_KEY", ""); envKey != "" {
+		openaiConfig.APIKey = envKey
+	}
 	if mcpdbModel != "gemini-1.5-pro" && mcpdbModel != "gpt-4o-mini" {
 		openaiConfig.Model = mcpdbModel
 	}
 	
 	// Initialize Gemini configuration
-	geminiConfig := llm.DefaultNLSQLConfig()
-	geminiConfig.APIKey = getEnv("GEMINI_API_KEY", "")
-	geminiConfig.Model = getEnv("GEMINI_MODEL", "gemini-2.0-flash")
+	var geminiConfig llm.NLSQLConfig
+	if cfg != nil {
+		geminiConfig = llm.NLSQLConfig{
+			APIKey:      cfg.Gemini.APIKey,
+			Model:       cfg.Gemini.Model,
+			Temperature: 0.1,
+			TopK:        40,
+			Timeout:     cfg.Gemini.Timeout,
+		}
+	} else {
+		geminiConfig = llm.DefaultNLSQLConfig()
+	}
+	
+	// Override with environment variables if set
+	if envKey := getEnv("GEMINI_API_KEY", ""); envKey != "" {
+		geminiConfig.APIKey = envKey
+	}
+	if envModel := getEnv("GEMINI_MODEL", ""); envModel != "" {
+		geminiConfig.Model = envModel
+	}
 	
 	// Initialize fallback service (OpenAI -> Gemini)
 	nlsqlService, err := llm.NewFallbackNLSQLService(openaiConfig, geminiConfig)

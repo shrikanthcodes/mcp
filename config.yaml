@@ -13,7 +13,7 @@ gemini:
   timeout: "30s"
 
 openai:
-  api_key: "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"
+  api_key: "" # Leave empty to use Secret Manager or environment variable
   model: "gpt-5-mini"
   timeout: "30s"
 

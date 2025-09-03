@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/mcpdb/mcpdb/internal/database"
@@ -150,6 +151,22 @@ func loadSecrets(config *Config) error {
 			// Fallback to environment variable
 			if envKey := os.Getenv("GEMINI_API_KEY"); envKey != "" {
 				config.Gemini.APIKey = envKey
+			}
+		}
+	}
+
+	// Load OpenAI API key from Secret Manager if not already set
+	if config.OpenAI.APIKey == "" || strings.HasPrefix(config.OpenAI.APIKey, "sk-svcacct-") || config.OpenAI.APIKey == "YOUR_OPENAI_API_KEY" {
+		if secretManager.IsAvailable() {
+			apiKey, err := secretManager.GetOpenAIAPIKey()
+			if err != nil {
+				return fmt.Errorf("failed to get OpenAI API key from secret manager: %w", err)
+			}
+			config.OpenAI.APIKey = apiKey
+		} else {
+			// Fallback to environment variable
+			if envKey := os.Getenv("OPENAI_API_KEY"); envKey != "" {
+				config.OpenAI.APIKey = envKey
 			}
 		}
 	}
