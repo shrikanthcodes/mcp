@@ -1,0 +1,7 @@
+[
+  {"country": "United States", "customer_count": 523},
+  {"country": "Canada", "customer_count": 234},
+  {"country": "United Kingdom", "customer_count": 178},
+  {"country": "Germany", "customer_count": 145},
+  {"country": "France", "customer_count": 123}
+]

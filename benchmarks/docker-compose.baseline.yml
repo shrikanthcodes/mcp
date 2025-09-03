@@ -40,6 +40,7 @@ services:
       - ./scripts/mysql:/chinook
 
   sqlserver:
+    platform: linux/amd64
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: baseline-sqlserver
     restart: unless-stopped
@@ -52,6 +53,12 @@ services:
     volumes:
       - ./data/sqlserver:/var/opt/mssql/data
       - ./scripts/sqlserver:/chinook
+      - ./chinook/sqlserver/chinook.sql:/chinook/chinook.sql
+    command: >
+      bash -c "
+        /opt/mssql/bin/sqlservr &
+        /chinook/setup.sh
+      "
     healthcheck:
       test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P YourStrong!Passw0rd -Q 'SELECT 1' || exit 1"]
       interval: 10s

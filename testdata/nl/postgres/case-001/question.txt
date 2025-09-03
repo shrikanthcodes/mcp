@@ -1,0 +1,1 @@
+Show me the top 5 products by revenue in the last 30 days

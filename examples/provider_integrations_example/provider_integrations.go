@@ -11,7 +11,7 @@ import (
 )
 
 func ProviderIntegrationsExample() {
-	fmt.Println("=== Provider Integration Examples ===\n")
+	fmt.Println("=== Provider Integration Examples ===")
 
 	// Example 1: Supabase Provider
 	fmt.Println("1. Supabase Provider Example")

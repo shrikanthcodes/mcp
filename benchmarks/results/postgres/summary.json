@@ -1,11 +1,11 @@
 {
   "database": "chinook_pg",
-  "runs": 5,
-  "captured_at": "2025-08-29T12:46:41-05:00",
-  "connect_p50_us": 2840,
-  "connect_p95_us": 5122,
-  "query_p50_us": 1142,
-  "query_p95_us": 3067,
+  "runs": 3,
+  "captured_at": "2025-08-29T18:59:49-05:00",
+  "connect_p50_us": 2831,
+  "connect_p95_us": 14347,
+  "query_p50_us": 1064,
+  "query_p95_us": 5509,
   "total_queries": 4,
   "failed_queries": 0
 }

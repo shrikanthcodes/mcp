@@ -1,0 +1,10 @@
+{
+  "query_id": "customers_by_country",
+  "name": "Customers by Country",
+  "sql": "SELECT TOP 5 Country, COUNT(*) AS customers FROM Customer GROUP BY Country ORDER BY customers DESC",
+  "columns": null,
+  "rows": null,
+  "row_count": 0,
+  "runs": null,
+  "error": "query failed for customers_by_country: mssql: login error: Cannot open database \"chinook\" that was requested by the login. Using the user default database \"master\" instead."
+}

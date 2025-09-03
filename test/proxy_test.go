@@ -214,6 +214,7 @@ func TestProxyWithSSLHandling(t *testing.T) {
 		Username:     "test_user",
 		Password:     "test_password",
 		Database:     "test_db",
+		ProjectID:    "test-project", // Required for Google Cloud provider
 		SSL:          true, // SSL enabled
 		Proxy: &database.ProxyConfig{
 			Type:      database.ProxyTypeCloudSQLProxy,

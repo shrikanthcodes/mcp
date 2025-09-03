@@ -12,7 +12,7 @@ func TestLoadConfigWithSecretManager(t *testing.T) {
 	defer os.Unsetenv("GEMINI_API_KEY")
 
 	// Load config from the actual config file
-	config, err := LoadConfig("../config.yaml")
+	config, err := LoadConfig("../../config.yaml")
 	if err != nil {
 		t.Fatalf("Failed to load config: %v", err)
 	}
@@ -28,7 +28,7 @@ func TestLoadConfigWithoutSecretManager(t *testing.T) {
 	os.Unsetenv("GEMINI_API_KEY")
 
 	// Load config from the actual config file
-	config, err := LoadConfig("../config.yaml")
+	config, err := LoadConfig("../../config.yaml")
 	if err != nil {
 		t.Fatalf("Failed to load config: %v", err)
 	}

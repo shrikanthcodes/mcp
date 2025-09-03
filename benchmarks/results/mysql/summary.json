@@ -1,11 +1,11 @@
 {
   "database": "chinook_mysql",
-  "runs": 5,
-  "captured_at": "2025-08-29T12:40:53-05:00",
-  "connect_p50_us": 397,
-  "connect_p95_us": 890,
-  "query_p50_us": 512,
-  "query_p95_us": 1485,
+  "runs": 3,
+  "captured_at": "2025-08-29T18:59:50-05:00",
+  "connect_p50_us": 820,
+  "connect_p95_us": 1741,
+  "query_p50_us": 1134,
+  "query_p95_us": 4160,
   "total_queries": 4,
   "failed_queries": 0
 }

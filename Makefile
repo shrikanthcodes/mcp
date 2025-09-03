@@ -7,7 +7,7 @@
 all: build
 
 # Build all binaries
-build: build-server build-tool build-configure build-setup build-wizard
+build: build-server build-tool build-configure build-setup build-wizard build-mcpdb
 
 # Build individual components
 build-server:
@@ -29,6 +29,10 @@ build-setup:
 build-wizard:
 	@echo "🧙 Building MCPDB Basic Wizard..."
 	@go build -o bin/mcpdb-wizard ./cmd/wizard
+
+build-mcpdb:
+	@echo "🤖 Building MCPDB NL→SQL CLI..."
+	@go build -o bin/mcpdb ./cmd/mcpdb
 
 # Development builds (with debug info)
 build-dev: 
@@ -172,6 +176,7 @@ help:
 	@echo "  build-server  Build server only"
 	@echo "  build-tool    Build CLI tool only"
 	@echo "  build-configure Build configuration wizard"
+	@echo "  build-mcpdb   Build mcpdb CLI (NL→SQL)"
 	@echo "  clean         Clean build artifacts"
 	@echo "  release       Build release binaries"
 	@echo ""
@@ -192,6 +197,12 @@ help:
 	@echo "Run Commands:"
 	@echo "  run-server    Run server in development mode"
 	@echo "  run-tool      Run CLI tool"
+	@echo ""
+	@echo "NL→SQL Commands:"
+	@echo "  nl-run        Run natural language query"
+	@echo "  eval-nl       Run NL→SQL evaluation suite"
+	@echo "  schema-refresh Refresh schema cache"
+	@echo "  metrics-dev   Start metrics stack (Prometheus/Grafana)"
 	@echo ""
 	@echo "Installation Commands:"
 	@echo "  install       Install binaries to system"
@@ -219,3 +230,25 @@ quickstart: dirs build quick-setup
 	@echo ""
 	@echo "Or use the CLI tool:"
 	@echo "  ./bin/mcpdb-tool --help"
+
+# NL→SQL specific targets (as per NL_SQL_Slice_Plan.md)
+
+.PHONY: nl-run eval-nl schema-refresh metrics-dev
+
+nl-run:
+	@MCPDB_MODEL?=gemini-1.5-pro
+	@QUESTION?=
+	@PROVIDER?=postgres
+	@test -n "$(QUESTION)" || (echo "QUESTION required" && exit 1)
+	@go run ./cmd/mcpdb nl --provider=$(PROVIDER) "$(QUESTION)"
+
+eval-nl:
+	@go test ./internal/eval -run TestNLEval -v -count=1
+
+schema-refresh:
+	@PROVIDER?=postgres
+	@go run ./cmd/mcpdb schema --provider=$(PROVIDER) --refresh
+
+metrics-dev:
+	@echo "🔧 Starting metrics stack (Prometheus + Grafana)..."
+	@docker compose up -d prometheus grafana

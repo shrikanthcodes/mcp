@@ -1,0 +1,10 @@
+{
+  "query_id": "album_count",
+  "name": "Album Count",
+  "sql": "SELECT COUNT(*) AS album_count FROM Album",
+  "columns": null,
+  "rows": null,
+  "row_count": 0,
+  "runs": null,
+  "error": "query failed for album_count: mssql: login error: Cannot open database \"chinook\" that was requested by the login. Using the user default database \"master\" instead."
+}

@@ -22,6 +22,7 @@ type Config struct {
 	Service       ServiceConfig               `yaml:"service"`
 	Databases     database.DBConfig           `yaml:"databases"`
 	Gemini        llm.GeminiConfig            `yaml:"gemini"`
+	OpenAI        llm.OpenAIConfig            `yaml:"openai"`
 	Logging       monitoring.Config           `yaml:"logging"`
 	Metrics       monitoring.MetricsConfig    `yaml:"metrics"`
 	Server        ServerConfig                `yaml:"server,omitempty"`

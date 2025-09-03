@@ -1,0 +1,7 @@
+[
+  {"id": 1, "name": "Widget A", "revenue": 125000},
+  {"id": 3, "name": "Gadget Pro", "revenue": 89000},
+  {"id": 7, "name": "Tool X", "revenue": 67500},
+  {"id": 2, "name": "Widget B", "revenue": 45000},
+  {"id": 5, "name": "Device Y", "revenue": 32000}
+]

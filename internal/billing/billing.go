@@ -612,7 +612,15 @@ func formatPeriod(start, end time.Time) string {
 // generateRandomString generates a random string (utility function)
 func generateRandomString(length int) string {
 	// Implementation would generate random string
-	return fmt.Sprintf("rnd_%d", time.Now().Unix())[:length]
+	str := fmt.Sprintf("rnd_%d", time.Now().Unix())
+	if len(str) >= length {
+		return str[:length]
+	}
+	// Pad with zeros if too short
+	for len(str) < length {
+		str += "0"
+	}
+	return str[:length]
 }
 
 // GetAvailablePlans returns all available plans

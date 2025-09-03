@@ -6,10 +6,15 @@ service:
 
 project_id: "gen-lang-client-0296041652"
 
-# Gemini AI Configuration
+# AI Configuration
 gemini:
   api_key: "" # Leave empty to use Secret Manager or environment variable
-  model: "gemini-2.5-flash"
+  model: "gemini-2.0-flash"
+  timeout: "30s"
+
+openai:
+  api_key: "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"
+  model: "gpt-5-mini"
   timeout: "30s"
 
 # Database Configuration
@@ -24,7 +29,7 @@ databases:
     # SQLite database (default behavior)
     chinook:
       type: "sqlite"
-      path: "test/data/chinook.db"
+      path: "benchmarks/db/chinook.db"
     
     # PostgreSQL (docker local)
     chinook_pg:

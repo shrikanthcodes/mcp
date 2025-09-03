@@ -31,28 +31,18 @@
   "row_count": 5,
   "runs": [
     {
-      "connect_us": 397,
-      "query_us": 1481,
+      "connect_us": 950,
+      "query_us": 4160,
       "rows": 5
     },
     {
-      "connect_us": 411,
-      "query_us": 1212,
+      "connect_us": 1029,
+      "query_us": 3139,
       "rows": 5
     },
     {
-      "connect_us": 445,
-      "query_us": 1485,
-      "rows": 5
-    },
-    {
-      "connect_us": 456,
-      "query_us": 1307,
-      "rows": 5
-    },
-    {
-      "connect_us": 366,
-      "query_us": 1207,
+      "connect_us": 791,
+      "query_us": 3136,
       "rows": 5
     }
   ]
